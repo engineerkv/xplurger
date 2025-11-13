@@ -1,4 +1,3 @@
-
 interface IconProps {
   width?: number | string
   height?: number | string
@@ -12,18 +11,13 @@ const PrevArrowIcon = ({ width = 24, height = 24, className }: IconProps) => {
       height={height}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke="white"
+      strokeWidth="2"
       className={className}
     >
-      <polyline points="15 18 9 12 15 6" />
+      <path d="M15 18l-6-6 6-6" />
     </svg>
   )
-
-
-
 }
-export default PrevArrowIcon
 
+export default PrevArrowIcon

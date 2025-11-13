@@ -33,7 +33,8 @@ const CachedVideo = memo(
     ) => {
       const [isLoaded, setIsLoaded] = useState(false)
       const [hasError, setHasError] = useState(false)
-      const [isInView, setIsInView] = useState(false)
+      // If preload is 'metadata' or 'auto', load immediately (for carousel preloading)
+      const [isInView, setIsInView] = useState(autoPlay || preload !== 'none')
       const videoRef = useRef<HTMLVideoElement>(null)
       const containerRef = useRef<HTMLDivElement>(null)
 
@@ -47,8 +48,9 @@ const CachedVideo = memo(
       }, [ref])
 
       // Intersection Observer for lazy loading videos
+      // Skip if autoPlay or preload is set (already loading)
       useEffect(() => {
-        if (!containerRef.current || autoPlay) {
+        if (!containerRef.current || autoPlay || preload !== 'none') {
           setIsInView(true)
           return
         }
@@ -73,7 +75,7 @@ const CachedVideo = memo(
         return () => {
           observer.disconnect()
         }
-      }, [autoPlay])
+      }, [autoPlay, preload])
 
       const handleLoadedData = () => {
         setIsLoaded(true)
@@ -84,6 +86,11 @@ const CachedVideo = memo(
         setHasError(true)
         onError?.()
       }
+
+      // Convert HTTP to HTTPS for video sources
+      const secureSrc = src.startsWith('http://') 
+        ? src.replace('http://', 'https://')
+        : src
 
       if (hasError) {
         return (
@@ -103,7 +110,7 @@ const CachedVideo = memo(
           {isInView && (
             <video
               ref={videoRef}
-              src={src}
+              src={secureSrc}
               className={`cached-video ${className} ${isLoaded ? 'loaded' : ''}`}
               muted={muted}
               loop={loop}
@@ -111,6 +118,7 @@ const CachedVideo = memo(
               autoPlay={autoPlay}
               controls={controls}
               preload={preload}
+              crossOrigin="anonymous"
               onLoadedData={handleLoadedData}
               onError={handleError}
             />

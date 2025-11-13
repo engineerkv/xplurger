@@ -9,11 +9,12 @@ import type { Message } from '../store/slices/messagesSlice'
  */
 export const useMessages = () => {
   const dispatch = useAppDispatch()
-  const { chats, activeChatId, notes, loading, error } = useAppSelector(state => state.messages)
+  const { chats, activeChatId, notes, loading, error, isInitialized } = useAppSelector(state => state.messages)
 
   useEffect(() => {
-    const loadData = async () => {
-      if (chats.length === 0) {
+    // Only load if data hasn't been initialized yet
+    if (!isInitialized && !loading) {
+      const loadData = async () => {
         dispatch(setLoading(true))
         try {
           const [fetchedChats, fetchedNotes] = await Promise.all([
@@ -26,10 +27,10 @@ export const useMessages = () => {
           dispatch(setError(err instanceof Error ? err.message : 'Failed to load messages'))
         }
       }
-    }
 
-    loadData()
-  }, [dispatch, chats.length])
+      loadData()
+    }
+  }, [dispatch, isInitialized, loading])
 
   const handleSetActiveChat = (chatId: string | null) => {
     dispatch(setActiveChat(chatId))

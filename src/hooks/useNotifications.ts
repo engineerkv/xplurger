@@ -15,11 +15,12 @@ import { notificationsService } from '../services'
  */
 export const useNotifications = () => {
   const dispatch = useAppDispatch()
-  const { notifications, followRequests, loading, error } = useAppSelector(state => state.notifications)
+  const { notifications, followRequests, loading, error, isInitialized } = useAppSelector(state => state.notifications)
 
   useEffect(() => {
-    const loadNotifications = async () => {
-      if (notifications.length === 0) {
+    // Only load if data hasn't been initialized yet
+    if (!isInitialized && !loading) {
+      const loadNotifications = async () => {
         dispatch(setLoading(true))
         try {
           const [fetchedNotifications, fetchedFollowRequests] = await Promise.all([
@@ -32,10 +33,10 @@ export const useNotifications = () => {
           dispatch(setError(err instanceof Error ? err.message : 'Failed to load notifications'))
         }
       }
-    }
 
-    loadNotifications()
-  }, [dispatch, notifications.length])
+      loadNotifications()
+    }
+  }, [dispatch, isInitialized, loading])
 
   const handleMarkAsRead = (id: string) => {
     dispatch(markAsRead(id))

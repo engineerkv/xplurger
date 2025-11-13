@@ -4,23 +4,28 @@
  */
 
 export const VIDEO_URLS = [
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4',
-  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4',
+  'https://cdn.pixabay.com/video/2017/05/06/9005-216332135_tiny.mp4',
+  'https://cdn.pixabay.com/video/2016/06/27/3608-172488324_tiny.mp4',
+  'https://cdn.pixabay.com/video/2020/01/31/31822-389009323_tiny.mp4',
+  'https://cdn.pixabay.com/video/2019/10/25/28294-369325253_tiny.mp4',
+  'https://cdn.pixabay.com/video/2015/08/10/247-135870134_tiny.mp4',
+  'https://cdn.pixabay.com/video/2020/03/27/34411-402333375_tiny.mp4',
+  'https://cdn.pixabay.com/video/2015/10/19/1109-142930240_tiny.mp4',
 ]
 
-// Helper to get random Picsum photo ID (1-500)
-export const getRandomImageId = () => Math.floor(Math.random() * 500) + 1
+// Helper to get random Picsum photo ID (1-50 only)
+// This will reuse IDs 1-50 for better caching and consistency
+export const getRandomImageId = () => Math.floor(Math.random() * 50) + 1
+
+// Helper to get a cycling image ID (for better distribution)
+let imageIdCounter = 0
+export const getCyclingImageId = () => {
+  imageIdCounter = (imageIdCounter % 50) + 1
+  return imageIdCounter
+}
 
 // Helper to get random item from array
 export const getRandomItem = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)]

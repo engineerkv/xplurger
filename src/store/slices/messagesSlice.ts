@@ -41,6 +41,7 @@ interface MessagesState {
   notes: Note[]
   loading: boolean
   error: string | null
+  isInitialized: boolean
 }
 
 const initialState: MessagesState = {
@@ -49,6 +50,7 @@ const initialState: MessagesState = {
   notes: [],
   loading: false,
   error: null,
+  isInitialized: false,
 }
 
 const messagesSlice = createSlice({
@@ -59,6 +61,7 @@ const messagesSlice = createSlice({
       state.chats = action.payload
       state.loading = false
       state.error = null
+      state.isInitialized = true
     },
     setActiveChat: (state, action: PayloadAction<string | null>) => {
       state.activeChatId = action.payload

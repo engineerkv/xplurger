@@ -3,14 +3,29 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   border-bottom: 1px solid #262626;
   background-color: #000;
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 10;
+  left: 0;
+  right: 0;
+  z-index: 100;
   backdrop-filter: blur(10px);
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(0, 0, 0, 0.95);
+  width: 100%;
+  max-width: 935px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Account for fixed header on desktop */
+@media (min-width: 1024px) {
+  .page-header {
+    left: 244px;
+    width: calc(100% - 244px);
+    max-width: 935px;
+  }
 }
 
 .page-header-left {
@@ -45,7 +60,7 @@
 @media (max-width: 1023px) {
   .page-header {
     padding: 12px 16px;
-    margin-bottom: 16px;
+    margin-bottom: 0;
   }
 }
 
@@ -89,7 +104,7 @@
 @media (max-width: 480px) {
   .page-header {
     padding: 10px 12px;
-    margin-bottom: 12px;
+    margin-bottom: 0;
   }
 
   .page-header-title {

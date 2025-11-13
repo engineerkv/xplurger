@@ -9,11 +9,12 @@ import { postsService } from '../services'
  */
 export const usePosts = () => {
   const dispatch = useAppDispatch()
-  const { posts, loading, error } = useAppSelector(state => state.posts)
+  const { posts, loading, error, isInitialized } = useAppSelector(state => state.posts)
 
   useEffect(() => {
-    const loadPosts = async () => {
-      if (posts.length === 0) {
+    // Only load if data hasn't been initialized yet
+    if (!isInitialized && !loading) {
+      const loadPosts = async () => {
         dispatch(setLoading(true))
         try {
           const fetchedPosts = await postsService.fetchPosts()
@@ -22,10 +23,10 @@ export const usePosts = () => {
           dispatch(setError(err instanceof Error ? err.message : 'Failed to load posts'))
         }
       }
-    }
 
-    loadPosts()
-  }, [dispatch, posts.length])
+      loadPosts()
+    }
+  }, [dispatch, isInitialized, loading])
 
   const handleToggleLike = async (postId: string) => {
     const post = posts.find(p => p.id === postId)

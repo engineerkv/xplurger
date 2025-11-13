@@ -1,23 +1,19 @@
-import { defineConfig } from 'vite'
+/// <reference types="vitest" />
+
+import type { PluginOption, UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFileSync } from 'fs'
 import { resolve } from 'path'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    react(),
-    {
-      name: 'copy-service-worker',
-      closeBundle() {
-        // Copy service worker to dist folder
-        copyFileSync(
-          resolve(__dirname, 'public/sw.js'),
-          resolve(__dirname, 'dist/sw.js')
-        )
-      },
-    },
-  ],
+const copyServiceWorkerPlugin: PluginOption = {
+  name: 'copy-service-worker',
+  closeBundle() {
+    copyFileSync(resolve(__dirname, 'public/sw.js'), resolve(__dirname, 'dist/sw.js'))
+  },
+}
+
+const config: UserConfig = {
+  plugins: [react(), copyServiceWorkerPlugin],
   build: {
     rollupOptions: {
       output: {
@@ -29,4 +25,16 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 1000,
   },
-})
+}
+
+;(config as any).test = {
+  globals: true,
+  environment: 'jsdom',
+  coverage: {
+    reporter: ['text', 'html'],
+    include: ['src/**/*.{ts,tsx}'],
+    exclude: ['src/__tests__/**', 'src/main.tsx'],
+  },
+} as any
+
+export default config

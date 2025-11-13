@@ -4,6 +4,7 @@
   background-color: #000;
   display: flex;
   flex-direction: column;
+  padding-top: 60px; /* Space for fixed header */
 }
 
 .notifications-content {

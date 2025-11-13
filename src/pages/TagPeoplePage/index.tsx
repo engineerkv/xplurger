@@ -2,19 +2,9 @@ import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { PageHeader } from '../../components/layout'
 import CachedImage from '../../components/shared/CachedImage'
-import { REAL_NAMES } from '../../constants/data'
 import { SearchIcon, WalkIcon } from '../../assets/svg'
+import { TAG_PEOPLE_USERS, type TagPeopleUser } from '../../constants/data'
 import './index.css'
-
-interface User {
-  id: string
-  name: string
-  username: string
-  avatar: string
-  location: string
-  distance: number
-  isFollowed: boolean
-}
 
 const TagPeoplePage = () => {
   const navigate = useNavigate()
@@ -24,45 +14,8 @@ const TagPeoplePage = () => {
   // Get return path from location state, default to create page
   const returnPath = (location.state as { returnPath?: string })?.returnPath || '/create'
 
-  // Dummy users data
-  const users: User[] = [
-    {
-      id: '1',
-      name: 'Kanpur Boy',
-      username: 'kanpur_boy',
-      avatar: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/200/200`,
-      location: 'Kanpur, India',
-      distance: 8,
-      isFollowed: true,
-    },
-    {
-      id: '2',
-      name: 'Kanpur Ka Rider',
-      username: 'kanpur_ka_rider',
-      avatar: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/200/200`,
-      location: 'Kanpur, India',
-      distance: 4,
-      isFollowed: true,
-    },
-    {
-      id: '3',
-      name: 'Bhawna Karki',
-      username: 'bhawna_karki',
-      avatar: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/200/200`,
-      location: 'Dehra Dun, India',
-      distance: 2800,
-      isFollowed: true,
-    },
-    ...Array.from({ length: 10 }, (_, i) => ({
-      id: `user-${i + 4}`,
-      name: REAL_NAMES[i % REAL_NAMES.length],
-      username: REAL_NAMES[i % REAL_NAMES.length].toLowerCase().replace(/\s+/g, '_'),
-      avatar: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/200/200`,
-      location: 'Various Locations, India',
-      distance: Math.floor(Math.random() * 1000) + 10,
-      isFollowed: Math.random() > 0.5,
-    })),
-  ]
+  // Use users from constants
+  const users = TAG_PEOPLE_USERS
 
   const filteredUsers = users.filter(user =>
     user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -70,7 +23,7 @@ const TagPeoplePage = () => {
     user.location.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const handleUserSelect = (selectedUser: User) => {
+  const handleUserSelect = (selectedUser: TagPeopleUser) => {
     // Store selected user and return to create page
     const navState = location.state as { 
       returnPath?: string

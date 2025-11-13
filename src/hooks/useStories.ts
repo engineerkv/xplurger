@@ -8,11 +8,12 @@ import { storiesService } from '../services'
  */
 export const useStories = () => {
   const dispatch = useAppDispatch()
-  const { stories, loading, error } = useAppSelector(state => state.stories)
+  const { stories, loading, error, isInitialized } = useAppSelector(state => state.stories)
 
   useEffect(() => {
-    const loadStories = async () => {
-      if (stories.length === 0) {
+    // Only load if data hasn't been initialized yet
+    if (!isInitialized && !loading) {
+      const loadStories = async () => {
         dispatch(setLoading(true))
         try {
           const fetchedStories = await storiesService.fetchStories()
@@ -21,10 +22,10 @@ export const useStories = () => {
           dispatch(setError(err instanceof Error ? err.message : 'Failed to load stories'))
         }
       }
-    }
 
-    loadStories()
-  }, [dispatch, stories.length])
+      loadStories()
+    }
+  }, [dispatch, isInitialized, loading])
 
   const handleMarkAsViewed = (storyId: string) => {
     dispatch(markAsViewed(storyId))

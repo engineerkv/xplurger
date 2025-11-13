@@ -158,7 +158,15 @@
   transition: color 0.2s;
 }
 
-.sidebar-logout-button:hover {
+.sidebar-logout-button:disabled,
+.sidebar-logout-button[aria-disabled='true'] {
+  color: #4a4a4a;
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sidebar-logout-button:not(:disabled):hover {
   color: #c13584;
 }
 

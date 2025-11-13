@@ -21,6 +21,11 @@ import {
   CalendarIcon,
   TagPeopleIcon,
   ArrowRightIcon,
+  ImageUploadIcon,
+  AspectRatioIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+  RotateIcon,
 } from '../../assets/svg'
 import './index.css'
 
@@ -28,32 +33,119 @@ interface MediaEditState {
   [key: number]: ImageEditState
 }
 
+const STORAGE_KEY = 'createPageState'
+
 const CreatePage = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const dispatch = useAppDispatch()
   const { user } = useUser()
+
+  // Load persisted state from sessionStorage on mount
+  const loadPersistedState = () => {
+    try {
+      const stored = sessionStorage.getItem(STORAGE_KEY)
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        return {
+          previews: parsed.previews || [],
+          editedPreviews: parsed.editedPreviews || [],
+          originalPreviews: parsed.originalPreviews || [],
+          currentStep: parsed.currentStep || 'select',
+          caption: parsed.caption || '',
+          editStates: parsed.editStates || {},
+          selectedLocation: parsed.selectedLocation || null,
+          selectedDestination: parsed.selectedDestination || null,
+          selectedBucketListItem: parsed.selectedBucketListItem || null,
+          selectedUsers: parsed.selectedUsers || [],
+        }
+      }
+    } catch (e) {
+      // Silently fail - state will be reset to defaults
+      if (import.meta.env.DEV) {
+        console.error('Error loading persisted state:', e)
+      }
+    }
+    return null
+  }
+
+  const persistedState = loadPersistedState()
+
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
-  const [previews, setPreviews] = useState<string[]>([])
-  const [editedPreviews, setEditedPreviews] = useState<string[]>([])
-  const [originalPreviews, setOriginalPreviews] = useState<string[]>([]) // Store original images for rotation
+  const [previews, setPreviews] = useState<string[]>(persistedState?.previews || [])
+  const [editedPreviews, setEditedPreviews] = useState<string[]>(
+    persistedState?.editedPreviews || []
+  )
+  const [originalPreviews, setOriginalPreviews] = useState<string[]>(
+    persistedState?.originalPreviews || []
+  )
   const [isDragging, setIsDragging] = useState(false)
   const [currentStep, setCurrentStep] = useState<'select' | 'crop' | 'filters' | 'details'>(
-    'select'
+    persistedState?.currentStep || 'select'
   )
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
-  const [caption, setCaption] = useState('')
+  const [caption, setCaption] = useState(persistedState?.caption || '')
   const [activeFilterTab, setActiveFilterTab] = useState<'filters' | 'adjustments'>('filters')
-  const [editStates, setEditStates] = useState<MediaEditState>({})
+  const [editStates, setEditStates] = useState<MediaEditState>(persistedState?.editStates || {})
   const [scale, setScale] = useState(1)
   const [aspectRatio, setAspectRatio] = useState<'free' | '1:1' | '4:5' | '16:9'>('free')
-  const [selectedLocation, setSelectedLocation] = useState<any>(null)
-  const [selectedDestination, setSelectedDestination] = useState<any>(null)
-  const [selectedBucketListItem, setSelectedBucketListItem] = useState<any>(null)
-  const [selectedUsers, setSelectedUsers] = useState<any[]>([])
+  const [selectedLocation, setSelectedLocation] = useState<any>(
+    persistedState?.selectedLocation || null
+  )
+  const [selectedDestination, setSelectedDestination] = useState<any>(
+    persistedState?.selectedDestination || null
+  )
+  const [selectedBucketListItem, setSelectedBucketListItem] = useState<any>(
+    persistedState?.selectedBucketListItem || null
+  )
+  const [selectedUsers, setSelectedUsers] = useState<any[]>(persistedState?.selectedUsers || [])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  // Persist state to sessionStorage whenever it changes
+  useEffect(() => {
+    if (previews.length > 0 || editedPreviews.length > 0 || currentStep !== 'select') {
+      try {
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            previews,
+            editedPreviews,
+            originalPreviews,
+            currentStep,
+            caption,
+            editStates,
+            selectedLocation,
+            selectedDestination,
+            selectedBucketListItem,
+            selectedUsers,
+          })
+        )
+      } catch (e) {
+        // Silently fail - state won't persist but app continues
+        if (import.meta.env.DEV) {
+          console.error('Error persisting state:', e)
+        }
+      }
+    }
+  }, [
+    previews,
+    editedPreviews,
+    originalPreviews,
+    currentStep,
+    caption,
+    editStates,
+    selectedLocation,
+    selectedDestination,
+    selectedBucketListItem,
+    selectedUsers,
+  ])
+
+  // Clear persisted state when post is created
+  const clearPersistedState = () => {
+    sessionStorage.removeItem(STORAGE_KEY)
+  }
 
   // Handle data coming back from option pages
   useEffect(() => {
@@ -63,7 +155,7 @@ const CreatePage = () => {
       if (state.preservedStep) {
         setCurrentStep(state.preservedStep)
       }
-      
+
       // Restore selected options - merge with existing to preserve all selections
       if (state.selectedLocation !== undefined) {
         setSelectedLocation(state.selectedLocation)
@@ -174,7 +266,10 @@ const CreatePage = () => {
       // Reset scale to ensure rotated image fits in container
       setScale(1)
     } catch (error) {
-      console.error('Error rotating image:', error)
+      // Rotation failed - could show error message to user
+      if (import.meta.env.DEV) {
+        console.error('Error rotating image:', error)
+      }
     }
   }
 
@@ -239,7 +334,7 @@ const CreatePage = () => {
           originalPreviews.map(async (originalPreview, index) => {
             const editState = editStates[index] || defaultEditState
             // Check if there are any edits to apply
-            const hasEdits = 
+            const hasEdits =
               editState.rotation !== 0 ||
               editState.crop.x !== 0 ||
               editState.crop.y !== 0 ||
@@ -247,7 +342,7 @@ const CreatePage = () => {
               editState.crop.height !== 100 ||
               editState.filter !== 'original' ||
               Object.values(editState.adjustments).some(val => val !== 0)
-            
+
             if (hasEdits) {
               return await applyAllEdits(originalPreview, editState)
             }
@@ -256,7 +351,10 @@ const CreatePage = () => {
         )
         setEditedPreviews(editedUrls)
       } catch (error) {
-        console.error('Error applying edits:', error)
+        // Edit application failed - could show error message to user
+        if (import.meta.env.DEV) {
+          console.error('Error applying edits:', error)
+        }
         // If there's an error, continue with original previews
       }
       setCurrentStep('details')
@@ -275,6 +373,7 @@ const CreatePage = () => {
         setEditedPreviews([])
         setOriginalPreviews([])
         setEditStates({})
+        clearPersistedState()
       }
     } else if (currentStep === 'filters') {
       setCurrentStep('crop')
@@ -284,20 +383,67 @@ const CreatePage = () => {
   }
 
   const handleCreatePost = () => {
-    if (!selectedFiles.length || !user) return
+    // Check if we have previews (either from files or persisted state)
+    if ((!selectedFiles.length && !previews.length) || !user) return
 
     // Use edited previews if available, otherwise use original previews
     const finalPreviews = editedPreviews.length > 0 ? editedPreviews : previews
 
     // Create media items from selected files
+    // If selectedFiles is empty (e.g., after navigation), infer type from preview URL
     const media: MediaItem[] = finalPreviews.map((preview, index) => {
       const file = selectedFiles[index]
-      const isVideo = file.type.startsWith('video/')
+      // Check if preview is a video by URL or file type
+      const isVideo = file
+        ? file.type.startsWith('video/')
+        : preview.startsWith('data:video') || preview.includes('video')
       return {
         url: preview,
         type: isVideo ? 'video' : 'image',
       }
     })
+
+    // Build enhanced caption with selected options
+    let enhancedCaption = caption.trim()
+    const captionParts: string[] = []
+
+    // Add tagged users as mentions
+    if (selectedUsers.length > 0) {
+      const mentions = selectedUsers.map(user => `@${user.username}`).join(' ')
+      captionParts.push(mentions)
+    }
+
+    // Add Explurge-In location details
+    if (selectedLocation) {
+      const locationName = selectedLocation.name.replace(/\s+/g, '')
+      captionParts.push(`📍 ${selectedLocation.name} #${locationName} #ExplurgeIn`)
+    }
+
+    // Add Traveling To destination details
+    if (selectedDestination) {
+      const destName = selectedDestination.name.replace(/\s+/g, '')
+      captionParts.push(`✈️ Traveling to ${selectedDestination.name} #${destName} #TravelingTo`)
+    }
+
+    // Add Bucket List item details
+    if (selectedBucketListItem) {
+      const now = new Date()
+      const month = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()
+      const day = now.getDate()
+      const itemName = selectedBucketListItem.name.replace(/\s+/g, '')
+      captionParts.push(
+        `📅 ${month} ${day} - ${selectedBucketListItem.name} #${itemName} #BucketList`
+      )
+    }
+
+    // Combine caption with additional details
+    if (captionParts.length > 0) {
+      if (enhancedCaption) {
+        enhancedCaption = `${enhancedCaption}\n\n${captionParts.join('\n')}`
+      } else {
+        enhancedCaption = captionParts.join('\n')
+      }
+    }
 
     const newPost: Post = {
       id: `post-${Date.now()}`,
@@ -308,7 +454,7 @@ const CreatePage = () => {
       likes: 0,
       comments: 0,
       isLiked: false,
-      caption: caption,
+      caption: enhancedCaption,
       image: finalPreviews[0],
       isVideo: media.some(m => m.type === 'video'),
       // Include selected options
@@ -319,6 +465,7 @@ const CreatePage = () => {
     }
 
     dispatch(addPost(newPost))
+    clearPersistedState()
     navigate('/')
   }
 
@@ -400,24 +547,11 @@ const CreatePage = () => {
               onDrop={handleDrop}
             >
               <div className="drop-zone-icon">
-                <svg
-                  width="96"
-                  height="96"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <circle cx="8.5" cy="8.5" r="1.5" />
-                  <polyline points="21 15 16 10 5 21" />
-                  <rect x="12" y="8" width="8" height="8" rx="1" />
-                  <polygon points="16 10 18 12 20 10" />
-                </svg>
+                <ImageUploadIcon width={96} height={96} />
               </div>
               <h3>Drag photos and videos here</h3>
               <button className="select-button" onClick={handleSelectFromComputer}>
-                Select From Computer
+                Select From Device
               </button>
               <input
                 ref={fileInputRef}
@@ -449,50 +583,17 @@ const CreatePage = () => {
                   onClick={handleAspectRatio}
                   aria-label="Aspect ratio"
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <rect x="7" y="7" width="10" height="10" />
-                  </svg>
+                  <AspectRatioIcon />
                 </button>
                 <button className="crop-control-button" onClick={handleZoomIn} aria-label="Zoom in">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8" x2="11" y2="14" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
+                  <ZoomInIcon />
                 </button>
                 <button
                   className="crop-control-button"
                   onClick={handleZoomOut}
                   aria-label="Zoom out"
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
+                  <ZoomOutIcon />
                 </button>
                 <button
                   className="crop-control-button"
@@ -500,16 +601,7 @@ const CreatePage = () => {
                   aria-label="Rotate"
                   disabled={isVideo}
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-                  </svg>
+                  <RotateIcon />
                 </button>
               </div>
               {previews.length > 1 && (
@@ -666,21 +758,27 @@ const CreatePage = () => {
                   <div className="details-options">
                     <button
                       className="option-button"
-                      onClick={() => navigate('/explurge-in', { 
-                        state: { 
-                          returnPath: '/create',
-                          preservedStep: currentStep,
-                          // Preserve all current selections
-                          selectedLocation: selectedLocation,
-                          selectedDestination: selectedDestination,
-                          selectedBucketListItem: selectedBucketListItem,
-                          selectedUsers: selectedUsers,
-                        } 
-                      })}
+                      onClick={() =>
+                        navigate('/explurge-in', {
+                          state: {
+                            returnPath: '/create',
+                            preservedStep: currentStep,
+                            // Preserve all current selections
+                            selectedLocation: selectedLocation,
+                            selectedDestination: selectedDestination,
+                            selectedBucketListItem: selectedBucketListItem,
+                            selectedUsers: selectedUsers,
+                          },
+                        })
+                      }
                     >
                       <div className="option-icon">
                         <ExplurgeInIcon width={20} height={20} />
-                        <ExplurgeInOverlayIcon width={12} height={12} className="option-icon-overlay" />
+                        <ExplurgeInOverlayIcon
+                          width={12}
+                          height={12}
+                          className="option-icon-overlay"
+                        />
                       </div>
                       <div className="option-content">
                         <span className="option-title">Explurge-In</span>
@@ -694,8 +792,8 @@ const CreatePage = () => {
                     <button
                       className="option-button"
                       onClick={() =>
-                        navigate('/traveling-to', { 
-                          state: { 
+                        navigate('/traveling-to', {
+                          state: {
                             returnPath: '/create',
                             preservedStep: currentStep,
                             // Preserve all current selections
@@ -703,7 +801,7 @@ const CreatePage = () => {
                             selectedDestination: selectedDestination,
                             selectedBucketListItem: selectedBucketListItem,
                             selectedUsers: selectedUsers,
-                          } 
+                          },
                         })
                       }
                     >
@@ -720,17 +818,19 @@ const CreatePage = () => {
                     </button>
                     <button
                       className="option-button"
-                      onClick={() => navigate('/bucket-list', { 
-                        state: { 
-                          returnPath: '/create',
-                          preservedStep: currentStep,
-                          // Preserve all current selections
-                          selectedLocation: selectedLocation,
-                          selectedDestination: selectedDestination,
-                          selectedBucketListItem: selectedBucketListItem,
-                          selectedUsers: selectedUsers,
-                        } 
-                      })}
+                      onClick={() =>
+                        navigate('/bucket-list', {
+                          state: {
+                            returnPath: '/create',
+                            preservedStep: currentStep,
+                            // Preserve all current selections
+                            selectedLocation: selectedLocation,
+                            selectedDestination: selectedDestination,
+                            selectedBucketListItem: selectedBucketListItem,
+                            selectedUsers: selectedUsers,
+                          },
+                        })
+                      }
                     >
                       <div className="option-icon">
                         <CalendarIcon width={20} height={20} />
@@ -745,17 +845,19 @@ const CreatePage = () => {
                     </button>
                     <button
                       className="option-button"
-                      onClick={() => navigate('/tag-people', { 
-                        state: { 
-                          returnPath: '/create',
-                          preservedStep: currentStep,
-                          // Preserve all current selections
-                          selectedLocation: selectedLocation,
-                          selectedDestination: selectedDestination,
-                          selectedBucketListItem: selectedBucketListItem,
-                          selectedUsers: selectedUsers,
-                        } 
-                      })}
+                      onClick={() =>
+                        navigate('/tag-people', {
+                          state: {
+                            returnPath: '/create',
+                            preservedStep: currentStep,
+                            // Preserve all current selections
+                            selectedLocation: selectedLocation,
+                            selectedDestination: selectedDestination,
+                            selectedBucketListItem: selectedBucketListItem,
+                            selectedUsers: selectedUsers,
+                          },
+                        })
+                      }
                     >
                       <div className="option-icon">
                         <TagPeopleIcon width={20} height={20} />

@@ -1,4 +1,5 @@
 import { memo, useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FcLike, FcLikePlaceholder } from 'react-icons/fc'
 import type { Post as PostType } from '../../../../store/slices/postsSlice'
 import { useVideoPlayback } from '../../../../hooks'
@@ -7,6 +8,19 @@ import CachedVideo from '../../../shared/CachedVideo'
 import ShareModal from '../ShareModal'
 import { renderRichText } from '../../../../utils/richText'
 import { formatCompactNumber } from '../../../../utils/formatNumber'
+import { preloadMediaBatch } from '../../../../utils/mediaCache'
+import {
+  VerifiedBadgeIcon,
+  MoreOptionsIcon,
+  MuteIcon,
+  UnmuteIcon,
+  PrevArrowIcon,
+  NextArrowIcon,
+  CommentIcon,
+  ShareIcon,
+  SaveIcon,
+  LocationIcon,
+} from '../../../../assets/svg'
 import './index.css'
 
 interface PostProps {
@@ -16,14 +30,17 @@ interface PostProps {
 }
 
 const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
+  const navigate = useNavigate()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isMuted, setIsMuted] = useState(true)
   const [touchStart, setTouchStart] = useState(0)
   const [touchEnd, setTouchEnd] = useState(0)
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const [isCaptionExpanded, setIsCaptionExpanded] = useState(false)
+  const [isPostInView, setIsPostInView] = useState(false)
   const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({})
-  const containerRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLElement>(null)
+  const postObserverRef = useRef<IntersectionObserver | null>(null)
   
   // Caption truncation logic
   const MAX_CAPTION_LENGTH = 150
@@ -80,6 +97,49 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
       setMuted(isMuted)
     }
   }, [isMuted, currentMedia?.type, setMuted])
+
+  // Intersection Observer to detect when post is in view
+  // When post is visible, preload all carousel images
+  useEffect(() => {
+    if (!containerRef.current) return
+
+    // Cleanup previous observer
+    if (postObserverRef.current) {
+      postObserverRef.current.disconnect()
+    }
+
+    postObserverRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsPostInView(true)
+            
+            // Preload all carousel media when post is in view
+            if (mediaItems.length > 0) {
+              const mediaUrls = mediaItems.map(item => item.url).filter(Boolean)
+              if (mediaUrls.length > 0) {
+                // Preload all media in background
+                preloadMediaBatch(mediaUrls)
+              }
+            }
+            
+            // Disconnect after first intersection (post is loaded)
+            postObserverRef.current?.disconnect()
+          }
+        })
+      },
+      {
+        rootMargin: '100px', // Start loading 100px before post enters viewport
+        threshold: 0.1, // Trigger when 10% of post is visible
+      }
+    )
+
+    postObserverRef.current.observe(containerRef.current)
+
+    return () => {
+      postObserverRef.current?.disconnect()
+    }
+  }, [mediaItems])
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStart(e.targetTouches[0].clientX)
@@ -147,21 +207,12 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
               <span className="post-username">{post.name || post.username}</span>
               {post.isVerified && (
                 <span className="verified-badge" title="Verified">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <circle cx="6" cy="6" r="6" fill="#0095f6" />
-                    <path
-                      d="M4 6L5.5 7.5L8 5"
-                      stroke="white"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <VerifiedBadgeIcon />
                 </span>
               )}
             </div>
             {isExplurged && post.location && (
-              <span className="post-explurged-label">Explurged-In {post.location.name}</span>
+              <span className="post-option-label">Explurged-In {post.location.name}</span>
             )}
             {post.timestamp && <span className="post-timestamp">{post.timestamp}</span>}
             {post.music && <span className="post-music">{post.music}</span>}
@@ -172,11 +223,7 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
             + Follow
           </button>
           <button className="post-more-button" aria-label="More options">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="1" />
-              <circle cx="12" cy="5" r="1" />
-              <circle cx="12" cy="19" r="1" />
-            </svg>
+            <MoreOptionsIcon />
           </button>
         </div>
       </header>
@@ -242,7 +289,7 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
                         muted={isMuted}
                         loop
                         playsInline
-                        preload={index === currentIndex ? 'metadata' : 'none'}
+                        preload={index === currentIndex || isPostInView ? 'metadata' : 'none'}
                       />
                       {index === currentIndex && (
                         <button
@@ -250,18 +297,7 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
                           onClick={handleMuteToggle}
                           aria-label={isMuted ? 'Unmute' : 'Mute'}
                         >
-                          {isMuted ? (
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                              <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
-                              <line x1="2" y1="2" x2="22" y2="22" stroke="white" strokeWidth="2" />
-                            </svg>
-                          ) : (
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                              <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
-                            </svg>
-                          )}
+                          {isMuted ? <MuteIcon /> : <UnmuteIcon />}
                         </button>
                       )}
                     </>
@@ -270,7 +306,7 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
                       src={media.url} 
                       alt={`${post.username} post ${index + 1}`} 
                       className="post-image"
-                      priority={index === 0}
+                      priority={index === 0 || isPostInView}
                     />
                   )}
                   {media.overlayText && (
@@ -287,16 +323,12 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
               <>
                 {currentIndex > 0 && (
                   <button className="carousel-arrow carousel-arrow-left" onClick={goToPrevious} aria-label="Previous">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                      <path d="M15 18l-6-6 6-6" />
-                    </svg>
+                    <PrevArrowIcon />
                   </button>
                 )}
                 {currentIndex < mediaItems.length - 1 && (
                   <button className="carousel-arrow carousel-arrow-right" onClick={goToNext} aria-label="Next">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
+                    <NextArrowIcon />
                   </button>
                 )}
               </>
@@ -322,13 +354,28 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
       {isExplurged && post.location && (
         <div className="post-location-bar">
           <div className="location-info">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="location-icon">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
+            <LocationIcon width={20} height={20} className="location-icon" />
             <span className="location-name">{post.location.name}</span>
           </div>
-          <button className="bucket-list-button">
+          <button 
+            className="bucket-list-button"
+            onClick={() => {
+              // Navigate to bucket list page with location info
+              if (post.location) {
+                navigate('/bucket-list', {
+                  state: {
+                    addLocation: {
+                      name: post.location.name,
+                      address: post.location.address,
+                      lat: post.location.lat,
+                      lng: post.location.lng,
+                    }
+                  }
+                })
+              }
+            }}
+            aria-label="Add to bucket list"
+          >
             + Bucket List
           </button>
         </div>
@@ -361,22 +408,15 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
           </div>
           {post.likes > 0 && <span className="engagement-count">{formatCompactNumber(post.likes)}</span>}
           <button className="engagement-button" onClick={() => onComment?.(post.id)} aria-label="Comment">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <CommentIcon />
           </button>
           {post.comments > 0 && <span className="engagement-count">{post.comments}</span>}
           <button className="engagement-button" onClick={() => setIsShareModalOpen(true)} aria-label="Share">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
+            <ShareIcon />
           </button>
         </div>
         <button className="engagement-button" aria-label="Save">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-          </svg>
+          <SaveIcon />
         </button>
       </div>
 
@@ -397,6 +437,19 @@ const Post = memo(({ post, onIncrementLikeLevel, onComment }: PostProps) => {
           <button className="view-comments-button" onClick={() => onComment?.(post.id)}>
             View all {post.comments} comments
           </button>
+        )}
+
+        {/* Display tagged users */}
+        {post.taggedUsers && post.taggedUsers.length > 0 && (
+          <div className="post-tagged-users">
+            <span className="tagged-label">Tagged: </span>
+            {post.taggedUsers.map((user, index) => (
+              <span key={user.id} className="tagged-user">
+                {user.name || user.username}
+                {index < post.taggedUsers!.length - 1 && ', '}
+              </span>
+            ))}
+          </div>
         )}
 
         <div className="add-comment-section">

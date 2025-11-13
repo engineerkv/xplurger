@@ -1,11 +1,17 @@
 .post {
   background-color: #000;
   border-bottom: 1px solid #262626;
-  margin: 0 auto 32px;
+  margin: 0 auto;
+  margin-bottom: 32px;
   max-width: 614px;
   width: 100%;
   transition: opacity 0.2s ease;
   border-radius: 0;
+  position: relative;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  box-sizing: border-box;
 }
 
 .post:hover {
@@ -130,7 +136,7 @@
 .post-user-details {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .post-username-row {
@@ -157,6 +163,7 @@
 .post-timestamp {
   font-size: 12px;
   color: #8e8e8e;
+  margin-top: 2px;
 }
 
 .post-music {
@@ -252,6 +259,80 @@
   color: #fff;
   font-weight: 500;
   margin-top: 2px;
+  display: block;
+}
+
+.post-option-label {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 400;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.post-option-label .option-icon {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.post-option-location .option-icon {
+  font-size: 15px;
+}
+
+.post-option-traveling .option-icon {
+  font-size: 15px;
+}
+
+.post-option-bucket {
+  gap: 8px;
+}
+
+.post-option-bucket .option-icon {
+  font-size: 16px;
+}
+
+.bucket-date {
+  font-weight: 500;
+  color: #fff;
+  margin-right: 2px;
+}
+
+.post-timestamp {
+  font-size: 12px;
+  color: #8e8e8e;
+  margin-top: 2px;
+}
+
+.post-music {
+  font-size: 12px;
+  color: #8e8e8e;
+  margin-top: 2px;
+}
+
+.post-tagged-users {
+  font-size: 14px;
+  color: #fff;
+  margin-top: 8px;
+  padding: 8px 0;
+}
+
+.tagged-label {
+  color: #8e8e8e;
+  margin-right: 4px;
+}
+
+.tagged-user {
+  color: #0095f6;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tagged-user:hover {
+  text-decoration: underline;
 }
 
 /* Explurged footer */

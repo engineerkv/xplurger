@@ -12,12 +12,14 @@ interface StoriesState {
   stories: Story[]
   loading: boolean
   error: string | null
+  isInitialized: boolean
 }
 
 const initialState: StoriesState = {
   stories: [],
   loading: false,
   error: null,
+  isInitialized: false,
 }
 
 const storiesSlice = createSlice({
@@ -28,6 +30,7 @@ const storiesSlice = createSlice({
       state.stories = action.payload
       state.loading = false
       state.error = null
+      state.isInitialized = true
     },
     markAsViewed: (state, action: PayloadAction<string>) => {
       const story = state.stories.find(s => s.id === action.payload)

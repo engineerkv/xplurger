@@ -115,7 +115,7 @@ const LeftSidebar = () => {
             <div className="sidebar-user-username">{user.username}</div>
             <div className="sidebar-user-name">{user.name}</div>
           </div>
-          <button className="sidebar-logout-button" onClick={handleLogout}>
+          <button className="sidebar-logout-button" onClick={handleLogout} disabled aria-disabled="true">
             Logout
           </button>
         </div>

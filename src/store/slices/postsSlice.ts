@@ -96,12 +96,14 @@ interface PostsState {
   posts: Post[]
   loading: boolean
   error: string | null
+  isInitialized: boolean // Track if data has been loaded at least once
 }
 
 const initialState: PostsState = {
   posts: [],
   loading: false,
   error: null,
+  isInitialized: false,
 }
 
 const postsSlice = createSlice({
@@ -112,6 +114,7 @@ const postsSlice = createSlice({
       state.posts = action.payload
       state.loading = false
       state.error = null
+      state.isInitialized = true
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload

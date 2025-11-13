@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { FcLike, FcLikePlaceholder } from 'react-icons/fc'
 import { usePosts, useUser } from '../../hooks'
 import { useVideoPlayback } from '../../hooks'
@@ -8,6 +8,15 @@ import CachedVideo from '../../components/shared/CachedVideo'
 import ShareModal from '../../components/features/posts/ShareModal'
 import { formatCompactNumber } from '../../utils/formatNumber'
 import { renderRichText } from '../../utils/richText'
+import {
+  CloseIcon,
+  PrevArrowIcon,
+  NextArrowIcon,
+  VerifiedBadgeIcon,
+  HeartIcon,
+  CommentIcon,
+  ShareIcon,
+} from '../../assets/svg'
 import './index.css'
 
 interface Comment {
@@ -23,6 +32,7 @@ interface Comment {
 
 const CommentsPage = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { postId } = useParams<{ postId: string }>()
   const { posts, incrementLikeLevel } = usePosts()
   const { user } = useUser()
@@ -31,6 +41,10 @@ const CommentsPage = () => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const commentsEndRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+
+  // Get return path from navigation state, default to home
+  const returnPath = (location.state as { returnTo?: string; returnPath?: string })?.returnTo || '/'
+  const returnPathType = (location.state as { returnPath?: string })?.returnPath || 'home'
 
   const post = posts.find(p => p.id === postId)
   const likeLevel = post?.likeLevel ?? 0
@@ -194,13 +208,12 @@ const CommentsPage = () => {
       {/* Close button at top right */}
       <button
         className="comments-close-button"
-        onClick={() => navigate('/')}
+        onClick={() => navigate(returnPath, {
+          state: { fromComments: true }
+        })}
         aria-label="Close"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <CloseIcon width={24} height={24} />
       </button>
 
       <div className="comments-container">
@@ -210,12 +223,12 @@ const CommentsPage = () => {
           {isTrendingPost && hasPreviousTrending && (
             <button
               className="trending-nav-button trending-nav-prev"
-              onClick={() => previousTrendingPost && navigate(`/comments/${previousTrendingPost.id}`)}
+              onClick={() => previousTrendingPost && navigate(`/comments/${previousTrendingPost.id}`, {
+                state: { returnTo: returnPath, returnPath: returnPathType }
+              })}
               aria-label="Previous video"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
+              <PrevArrowIcon width={24} height={24} />
             </button>
           )}
 
@@ -240,12 +253,12 @@ const CommentsPage = () => {
           {isTrendingPost && hasNextTrending && (
             <button
               className="trending-nav-button trending-nav-next"
-              onClick={() => nextTrendingPost && navigate(`/comments/${nextTrendingPost.id}`)}
+              onClick={() => nextTrendingPost && navigate(`/comments/${nextTrendingPost.id}`, {
+                state: { returnTo: returnPath, returnPath: returnPathType }
+              })}
               aria-label="Next video"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
+              <NextArrowIcon width={24} height={24} />
             </button>
           )}
         </div>
@@ -268,16 +281,7 @@ const CommentsPage = () => {
                   <span className="comments-username">{post.name || post.username}</span>
                   {post.isVerified && (
                     <span className="verified-badge" title="Verified">
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                        <circle cx="6" cy="6" r="6" fill="#0095f6" />
-                        <path
-                          d="M4 6L5.5 7.5L8 5"
-                          stroke="white"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <VerifiedBadgeIcon width={12} height={12} />
                     </span>
                   )}
                 </div>
@@ -342,9 +346,7 @@ const CommentsPage = () => {
                   onClick={() => toggleCommentLike(comment.id)}
                   aria-label="Like comment"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill={comment.isLiked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                  </svg>
+                  <HeartIcon width={12} height={12} filled={comment.isLiked} />
                 </button>
               </div>
             ))}
@@ -378,15 +380,10 @@ const CommentsPage = () => {
                 </button>
               </div>
               <button className="engagement-button" aria-label="Comment">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
+                <CommentIcon />
               </button>
               <button className="engagement-button" onClick={() => setIsShareModalOpen(true)} aria-label="Share">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
+                <ShareIcon />
               </button>
             </div>
             <div className="comments-likes-info">

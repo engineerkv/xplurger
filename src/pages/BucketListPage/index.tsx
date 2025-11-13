@@ -1,23 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { PageHeader } from '../../components/layout'
 import CachedImage from '../../components/shared/CachedImage'
 import { formatCompactNumber } from '../../utils/formatNumber'
 import { SearchIcon, FilterIcon, LocationIcon, CafeIcon, TouristSpotIcon } from '../../assets/svg'
+import { BUCKET_LIST_ITEMS, type BucketListItem } from '../../constants/data'
 import './index.css'
-
-interface BucketListItem {
-  id: string
-  name: string
-  address: string
-  thumbnail: string
-  explurgeIns: number
-  rating: number
-  distance: number
-  category: 'cafe' | 'tourist' | 'all'
-  isCompleted: boolean
-  country: string
-}
 
 const BucketListPage = () => {
   const navigate = useNavigate()
@@ -30,57 +18,20 @@ const BucketListPage = () => {
   // Get return path from location state, default to create page
   const returnPath = (location.state as { returnPath?: string })?.returnPath || '/create'
 
-  // Dummy bucket list data
-  const bucketListItems: BucketListItem[] = [
-    {
-      id: '1',
-      name: 'The Victoria Palace',
-      address: 'Mangyawas Road, Manyawas, Ext, Mansarovar, Jaipur, Rajasthan, India',
-      thumbnail: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/400/300`,
-      explurgeIns: 4,
-      rating: 4.5,
-      distance: 118.57,
-      category: 'tourist',
-      isCompleted: false,
-      country: 'India',
-    },
-    {
-      id: '2',
-      name: 'Mubarakpur',
-      address: 'Gujarat, India',
-      thumbnail: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/400/300`,
-      explurgeIns: 2,
-      rating: 2.0,
-      distance: 237.26,
-      category: 'tourist',
-      isCompleted: false,
-      country: 'India',
-    },
-    {
-      id: '3',
-      name: 'Liqd',
-      address: 'Mahajan Complex, Shreshtha Vihar, Market, Delhi, India',
-      thumbnail: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/400/300`,
-      explurgeIns: 2,
-      rating: 2.0,
-      distance: 257.6,
-      category: 'cafe',
-      isCompleted: false,
-      country: 'India',
-    },
-    {
-      id: '4',
-      name: 'Taj Mahal',
-      address: 'Agra, Uttar Pradesh, India',
-      thumbnail: `https://picsum.photos/id/${Math.floor(Math.random() * 500) + 1}/400/300`,
-      explurgeIns: 15000,
-      rating: 4.8,
-      distance: 350.0,
-      category: 'tourist',
-      isCompleted: true,
-      country: 'India',
-    },
-  ]
+  // Check if location was passed from post item
+  const navState = location.state as { addLocation?: { name: string; address: string; lat: number; lng: number } } | undefined
+  const addLocation = navState?.addLocation
+
+  // Show success message if location was added
+  useEffect(() => {
+    if (addLocation) {
+      // Clear the state after processing
+      window.history.replaceState({}, document.title)
+    }
+  }, [addLocation])
+
+  // Use bucket list items from constants
+  const bucketListItems = BUCKET_LIST_ITEMS
 
   const filteredItems = bucketListItems.filter(item => {
     const matchesTab = activeTab === 'awaiting' ? !item.isCompleted : item.isCompleted

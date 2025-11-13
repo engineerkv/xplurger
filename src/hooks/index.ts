@@ -7,4 +7,5 @@ export * from './useTrending'
 export * from './useMessages'
 export * from './useNotifications'
 export * from './useVideoPlayback'
+export * from './useContainerHeight'
 

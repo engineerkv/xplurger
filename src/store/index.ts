@@ -5,6 +5,7 @@ import { combineReducers } from '@reduxjs/toolkit'
 
 // Feature slices
 import postsReducer from './slices/postsSlice'
+import trendingReducer from './slices/trendingSlice'
 import userReducer from './slices/userSlice'
 import storiesReducer from './slices/storiesSlice'
 import suggestionsReducer from './slices/suggestionsSlice'
@@ -13,6 +14,7 @@ import notificationsReducer from './slices/notificationsSlice'
 
 const rootReducer = combineReducers({
   posts: postsReducer,
+  trending: trendingReducer,
   user: userReducer,
   stories: storiesReducer,
   suggestions: suggestionsReducer,
@@ -23,7 +25,7 @@ const rootReducer = combineReducers({
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['user', 'posts'], // Only persist user and posts
+  whitelist: ['user', 'posts', 'trending', 'stories', 'suggestions', 'messages', 'notifications'], // Persist all data
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

@@ -28,9 +28,55 @@ const CachedImage = memo(({
   const [isInView, setIsInView] = useState(priority)
   const imgRef = useRef<HTMLImageElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const previousSrcRef = useRef<string>('')
 
   // Optimize image URL
   const optimizedSrc = getOptimizedImageUrl(src, width, height)
+
+  // Reset state only when src actually changes
+  useEffect(() => {
+    if (previousSrcRef.current !== optimizedSrc) {
+      previousSrcRef.current = optimizedSrc
+      setIsLoaded(false)
+      setHasError(false)
+    }
+  }, [optimizedSrc])
+
+  // Check if image is already loaded from cache when img element is ready
+  useEffect(() => {
+    if (!isInView || !optimizedSrc) return
+    
+    // Use a small delay to ensure img element is in DOM
+    const checkImage = () => {
+      const img = imgRef.current
+      if (!img) return
+      
+      // Check if image is already complete (loaded from cache)
+      if (img.complete && img.naturalWidth > 0) {
+        setIsLoaded(true)
+        setHasError(false)
+        onLoad?.()
+        return
+      }
+      
+      // If image has src but not complete, wait for load event
+      // The onLoad handler will set isLoaded
+    }
+    
+    // Check immediately
+    checkImage()
+    
+    // Also check after a tiny delay (for images loading from cache)
+    const timeoutId = setTimeout(checkImage, 10)
+    
+    return () => clearTimeout(timeoutId)
+  }, [isInView, optimizedSrc, onLoad])
+
+  // Helper to determine if crossOrigin is needed
+  const needsCrossOrigin = (url: string) => {
+    return url.startsWith('http://') || url.startsWith('https://')
+  }
 
   // Intersection Observer for lazy loading
   useEffect(() => {
@@ -39,12 +85,17 @@ const CachedImage = memo(({
       return
     }
 
-    const observer = new IntersectionObserver(
+    // Cleanup previous observer
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+    }
+
+    observerRef.current = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setIsInView(true)
-            observer.disconnect()
+            observerRef.current?.disconnect()
           }
         })
       },
@@ -54,35 +105,21 @@ const CachedImage = memo(({
       }
     )
 
-    observer.observe(containerRef.current)
+    observerRef.current.observe(containerRef.current)
 
     return () => {
-      observer.disconnect()
+      observerRef.current?.disconnect()
     }
   }, [priority])
 
-  // Preload image when in view
-  useEffect(() => {
-    if (!isInView || !optimizedSrc) return
-
-    // Service worker will cache it automatically
-    const img = new Image()
-    img.onload = () => {
-      setIsLoaded(true)
-      onLoad?.()
-    }
-    img.onerror = () => {
-      setHasError(true)
-      onError?.()
-    }
-    img.src = optimizedSrc
-  }, [isInView, optimizedSrc, onLoad, onError])
-
+  // Handle image load
   const handleLoad = () => {
     setIsLoaded(true)
+    setHasError(false)
     onLoad?.()
   }
 
+  // Handle image error
   const handleError = () => {
     setHasError(true)
     onError?.()
@@ -116,6 +153,7 @@ const CachedImage = memo(({
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'auto'}
+          crossOrigin={needsCrossOrigin(optimizedSrc) ? 'anonymous' : undefined}
         />
       )}
     </div>
@@ -125,4 +163,3 @@ const CachedImage = memo(({
 CachedImage.displayName = 'CachedImage'
 
 export default CachedImage
-

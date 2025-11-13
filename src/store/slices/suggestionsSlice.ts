@@ -13,12 +13,14 @@ interface SuggestionsState {
   suggestions: SuggestedUser[]
   loading: boolean
   error: string | null
+  isInitialized: boolean
 }
 
 const initialState: SuggestionsState = {
   suggestions: [],
   loading: false,
   error: null,
+  isInitialized: false,
 }
 
 const suggestionsSlice = createSlice({
@@ -29,6 +31,7 @@ const suggestionsSlice = createSlice({
       state.suggestions = action.payload
       state.loading = false
       state.error = null
+      state.isInitialized = true
     },
     removeSuggestion: (state, action: PayloadAction<string>) => {
       state.suggestions = state.suggestions.filter(s => s.id !== action.payload)

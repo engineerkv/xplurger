@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CachedImage from '../../../shared/CachedImage'
+import { CloseIcon, SearchIcon } from '../../../../assets/svg'
 import './index.css'
 
 interface ShareModalProps {
@@ -37,19 +38,17 @@ const ShareModal = ({ isOpen, onClose }: ShareModalProps) => {
   )
 
   const handleShare = (type: string) => {
-    // Handle share action
-    console.log(`Sharing via ${type}`)
     if (type === 'copy') {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        // Could show a toast notification here
+      navigator.clipboard.writeText(window.location.href).catch(() => {
+        // Clipboard write failed - could show error toast
       })
     }
     onClose()
   }
 
-  const handleDirectShare = (contactId: string) => {
+  const handleDirectShare = (_contactId: string) => {
     // Handle direct share to contact
-    console.log(`Sharing to contact ${contactId}`)
+    // In production, this would trigger an API call with contactId
     onClose()
   }
 
@@ -60,10 +59,7 @@ const ShareModal = ({ isOpen, onClose }: ShareModalProps) => {
       <div className="share-modal" onClick={e => e.stopPropagation()}>
         <div className="share-modal-header">
           <button className="share-close-button" onClick={onClose} aria-label="Close">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <CloseIcon />
           </button>
           <h2 className="share-modal-title">Share</h2>
           <div style={{ width: '24px' }} />
@@ -72,10 +68,7 @@ const ShareModal = ({ isOpen, onClose }: ShareModalProps) => {
         <div className="share-modal-content">
           <div className="share-search-container">
             <div className="share-search-wrapper">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="search-icon">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <SearchIcon width={16} height={16} className="search-icon" />
               <input
                 type="text"
                 className="share-search-input"

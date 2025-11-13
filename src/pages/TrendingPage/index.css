@@ -4,7 +4,24 @@
   margin: 0 auto;
   background-color: #000;
   padding: 24px 20px;
+  padding-top: 84px; /* 60px for fixed header + 24px original padding */
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  box-sizing: border-box;
+}
+
+.trending-grid {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  overflow-y: visible; /* Allow vertical scrolling */
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 @media (max-width: 768px) {

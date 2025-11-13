@@ -20,6 +20,7 @@ interface NotificationsState {
   followRequests: Notification[]
   loading: boolean
   error: string | null
+  isInitialized: boolean
 }
 
 const initialState: NotificationsState = {
@@ -27,6 +28,7 @@ const initialState: NotificationsState = {
   followRequests: [],
   loading: false,
   error: null,
+  isInitialized: false,
 }
 
 const notificationsSlice = createSlice({
@@ -37,9 +39,14 @@ const notificationsSlice = createSlice({
       state.notifications = action.payload
       state.loading = false
       state.error = null
+      state.isInitialized = true
     },
     setFollowRequests: (state, action: PayloadAction<Notification[]>) => {
       state.followRequests = action.payload
+      // Set initialized when both are set
+      if (state.notifications.length > 0) {
+        state.isInitialized = true
+      }
     },
     markAsRead: (state, action: PayloadAction<string>) => {
       const notification = state.notifications.find(n => n.id === action.payload)

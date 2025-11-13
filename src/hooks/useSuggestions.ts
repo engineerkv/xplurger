@@ -8,11 +8,12 @@ import { suggestionsService } from '../services'
  */
 export const useSuggestions = () => {
   const dispatch = useAppDispatch()
-  const { suggestions, loading, error } = useAppSelector(state => state.suggestions)
+  const { suggestions, loading, error, isInitialized } = useAppSelector(state => state.suggestions)
 
   useEffect(() => {
-    const loadSuggestions = async () => {
-      if (suggestions.length === 0) {
+    // Only load if data hasn't been initialized yet
+    if (!isInitialized && !loading) {
+      const loadSuggestions = async () => {
         dispatch(setLoading(true))
         try {
           const fetchedSuggestions = await suggestionsService.fetchSuggestions()
@@ -21,10 +22,10 @@ export const useSuggestions = () => {
           dispatch(setError(err instanceof Error ? err.message : 'Failed to load suggestions'))
         }
       }
-    }
 
-    loadSuggestions()
-  }, [dispatch, suggestions.length])
+      loadSuggestions()
+    }
+  }, [dispatch, isInitialized, loading])
 
   const handleRemoveSuggestion = (id: string) => {
     dispatch(removeSuggestion(id))
