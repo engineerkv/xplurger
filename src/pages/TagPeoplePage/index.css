@@ -1,0 +1,168 @@
+.tag-people-page {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #000;
+  color: #fff;
+}
+
+.tag-people-content {
+  padding: 16px;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #262626;
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.search-icon {
+  color: #8e8e8e;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #8e8e8e;
+}
+
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.user-item:hover {
+  background-color: #262626;
+}
+
+.user-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #262626;
+}
+
+.user-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-name-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.user-username {
+  font-size: 12px;
+  color: #8e8e8e;
+  line-height: 1.4;
+}
+
+.user-location-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8e8e8e;
+  margin-top: 2px;
+}
+
+.user-distance {
+  color: #8e8e8e;
+}
+
+.walk-icon {
+  color: #8e8e8e;
+  flex-shrink: 0;
+}
+
+.user-location {
+  color: #8e8e8e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-follow-status {
+  font-size: 12px;
+  color: #8e8e8e;
+  margin-top: 2px;
+}
+
+.view-button {
+  padding: 8px 16px;
+  background-color: #0095f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.view-button:hover {
+  background-color: #0084d9;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .tag-people-content {
+    padding: 12px;
+  }
+
+  .user-item {
+    padding: 10px;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .view-button {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+

@@ -1,0 +1,267 @@
+.notifications-page {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.notifications-content {
+  flex: 1;
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.notifications-section {
+  margin-bottom: 32px;
+}
+
+.notifications-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 8px;
+  position: relative;
+}
+
+.notification-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.notification-item.unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  background-color: #0095f6;
+  border-radius: 50%;
+}
+
+.notification-avatar-wrapper {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.notification-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.notification-avatars-multiple {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.notification-avatar-small {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #000;
+  position: absolute;
+}
+
+.notification-avatar-small:first-child {
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.notification-avatar-small:last-child {
+  bottom: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-text {
+  font-size: 14px;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  word-wrap: break-word;
+}
+
+.notification-username {
+  font-weight: 600;
+  color: #fff;
+}
+
+.notification-time {
+  font-size: 12px;
+  color: #8e8e8e;
+}
+
+.notification-thumbnail {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.notification-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.notification-action-button {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s;
+}
+
+.notification-action-button.accept {
+  background-color: #0095f6;
+  color: #fff;
+}
+
+.notification-action-button.accept:hover {
+  opacity: 0.8;
+}
+
+.notification-action-button.decline {
+  background-color: transparent;
+  color: #fff;
+  border: 1px solid #363636;
+}
+
+.notification-action-button.decline:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.mark-all-read-button {
+  background: none;
+  border: none;
+  color: #0095f6;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+
+.mark-all-read-button:hover {
+  opacity: 0.7;
+}
+
+.notifications-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.notifications-empty p {
+  font-size: 16px;
+  color: #8e8e8e;
+  margin: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .notifications-content {
+    padding: 16px;
+  }
+
+  .notifications-section {
+    margin-bottom: 24px;
+  }
+
+  .notification-item {
+    padding: 10px 0;
+  }
+
+  .notification-avatar,
+  .notification-avatars-multiple {
+    width: 40px;
+    height: 40px;
+  }
+
+  .notification-avatar-small {
+    width: 28px;
+    height: 28px;
+  }
+
+  .notification-thumbnail {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .notifications-content {
+    padding: 12px;
+  }
+
+  .notification-item {
+    gap: 10px;
+  }
+
+  .notification-avatar,
+  .notification-avatars-multiple {
+    width: 36px;
+    height: 36px;
+  }
+
+  .notification-avatar-small {
+    width: 26px;
+    height: 26px;
+  }
+
+  .notification-thumbnail {
+    width: 36px;
+    height: 36px;
+  }
+
+  .notification-text {
+    font-size: 13px;
+  }
+
+  .notification-action-button {
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+}

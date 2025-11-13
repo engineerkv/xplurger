@@ -1,0 +1,258 @@
+.share-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  backdrop-filter: blur(4px);
+}
+
+.share-modal {
+  background-color: #262626;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.share-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #363636;
+}
+
+.share-close-button {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.share-close-button:hover {
+  opacity: 0.7;
+}
+
+.share-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+
+.share-modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #363636 #262626;
+}
+
+.share-modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.share-modal-content::-webkit-scrollbar-track {
+  background: #262626;
+}
+
+.share-modal-content::-webkit-scrollbar-thumb {
+  background: #363636;
+  border-radius: 3px;
+}
+
+.share-search-container {
+  margin-bottom: 20px;
+}
+
+.share-search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #363636;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.search-icon {
+  color: #8e8e8e;
+  flex-shrink: 0;
+}
+
+.share-search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.share-search-input::placeholder {
+  color: #8e8e8e;
+}
+
+.share-contacts-section {
+  margin-bottom: 24px;
+}
+
+.share-contacts-list {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #363636 #262626;
+}
+
+.share-contacts-list::-webkit-scrollbar {
+  height: 4px;
+}
+
+.share-contacts-list::-webkit-scrollbar-track {
+  background: #262626;
+}
+
+.share-contacts-list::-webkit-scrollbar-thumb {
+  background: #363636;
+  border-radius: 2px;
+}
+
+.share-contact-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  min-width: 70px;
+  transition: opacity 0.2s;
+}
+
+.share-contact-item:hover {
+  opacity: 0.7;
+}
+
+.share-contact-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.share-contact-item:hover .share-contact-avatar {
+  border-color: #0095f6;
+}
+
+.share-contact-name {
+  font-size: 12px;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70px;
+}
+
+.share-options-section {
+  border-top: 1px solid #363636;
+  padding-top: 16px;
+}
+
+.share-options-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.share-option-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px 8px;
+  transition: opacity 0.2s;
+}
+
+.share-option-item:hover {
+  opacity: 0.7;
+}
+
+.share-option-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.share-option-label {
+  font-size: 12px;
+  color: #fff;
+  text-align: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .share-modal {
+    width: 95%;
+    max-height: 85vh;
+  }
+
+  .share-options-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .share-contact-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .share-contact-name {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .share-modal-header {
+    padding: 12px 16px;
+  }
+
+  .share-modal-content {
+    padding: 12px;
+  }
+
+  .share-options-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .share-option-icon {
+    font-size: 28px;
+  }
+
+  .share-option-label {
+    font-size: 11px;
+  }
+}
+

@@ -1,0 +1,295 @@
+.trending-page {
+  width: 100%;
+  max-width: 935px;
+  margin: 0 auto;
+  background-color: #000;
+  padding: 24px 20px;
+  min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+  .trending-page {
+    padding: 16px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .trending-page {
+    padding: 12px 4px;
+  }
+}
+
+
+.trending-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.video-item {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  cursor: pointer;
+  overflow: hidden;
+  background-color: #1a1a1a;
+  border-radius: 4px;
+  transition: transform 0.2s ease;
+}
+
+.video-item:hover {
+  transform: scale(1.02);
+}
+
+.video-thumbnail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.thumbnail-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.play-button-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+
+.video-item:hover .play-button-overlay {
+  opacity: 0.8;
+}
+
+.video-info-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+  padding: 8px;
+  z-index: 2;
+}
+
+.video-views {
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.video-hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.video-item:hover .video-hover-overlay {
+  opacity: 1;
+}
+
+.video-hover-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.hover-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hover-stat-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.video-details {
+  padding: 8px;
+  background-color: #000;
+}
+
+.video-user-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.video-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.video-user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-username-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.video-username {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verified-badge-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.video-caption {
+  font-size: 11px;
+  color: #8e8e8e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.video-item-skeleton {
+  aspect-ratio: 9 / 16;
+  background-color: #1a1a1a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.skeleton-thumbnail {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .trending-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+}
+
+@media (max-width: 768px) {
+  .trending-page {
+    padding: 16px 12px;
+  }
+
+  .trending-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+
+  .video-hover-stats {
+    gap: 12px;
+  }
+
+  .hover-stat-item {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .hover-stat-item svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .trending-page {
+    padding: 12px 8px;
+  }
+
+  .trending-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+
+  .video-details {
+    padding: 6px;
+  }
+
+  .video-avatar {
+    width: 20px;
+    height: 20px;
+  }
+
+  .video-username {
+    font-size: 11px;
+  }
+
+  .video-caption {
+    font-size: 10px;
+  }
+
+  .video-views {
+    font-size: 10px;
+  }
+
+  .video-hover-stats {
+    gap: 10px;
+  }
+
+  .hover-stat-item {
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .hover-stat-item svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .trending-grid {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2px;
+  }
+}
+
