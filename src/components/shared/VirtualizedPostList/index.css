@@ -1,0 +1,138 @@
+.virtualized-post-list-container {
+  width: 100%;
+  position: relative;
+}
+
+/* Make the List component non-scrollable - parent handles scrolling */
+.virtualized-post-list {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Hide scrollbar on the outer scrollable container created by react-window */
+.virtualized-post-list > div:first-child {
+  overflow: hidden !important;
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+.virtualized-post-list > div:first-child::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Ensure inner content is visible */
+.virtualized-post-list > div {
+  width: 100% !important;
+}
+
+/* Ensure posts have proper spacing */
+.virtualized-post-list-container .post {
+  margin-bottom: 32px !important;
+}
+
+@media (max-width: 768px) {
+  .virtualized-post-list-container .post {
+    margin-bottom: 20px !important;
+  }
+}
+
+.virtualized-post-list-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #8e8e8e;
+  font-size: 14px;
+}
+
+/* Loading skeleton styles */
+.virtualized-post-list-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 0;
+  width: 100%;
+}
+
+.virtualized-post-list-loading .post-skeleton {
+  background-color: #000;
+  border: 1px solid #262626;
+  border-radius: 0;
+  width: 100%;
+  max-width: 935px;
+  margin: 0 auto;
+}
+
+.virtualized-post-list-loading .skeleton-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.virtualized-post-list-loading .skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #262626 0%, #363636 50%, #262626 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  flex-shrink: 0;
+}
+
+.virtualized-post-list-loading .skeleton-header-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.virtualized-post-list-loading .skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #262626 0%, #363636 50%, #262626 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.virtualized-post-list-loading .skeleton-line-short {
+  width: 120px;
+}
+
+.virtualized-post-list-loading .skeleton-line-very-short {
+  width: 80px;
+}
+
+.virtualized-post-list-loading .skeleton-line-medium {
+  width: 200px;
+}
+
+.virtualized-post-list-loading .skeleton-line-long {
+  width: 100%;
+}
+
+.virtualized-post-list-loading .skeleton-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(90deg, #262626 0%, #363636 50%, #262626 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.virtualized-post-list-loading .skeleton-footer {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}

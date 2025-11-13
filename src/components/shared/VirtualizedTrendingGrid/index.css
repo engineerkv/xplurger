@@ -1,0 +1,199 @@
+.virtualized-grid-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: visible; /* Allow grid to expand */
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+.virtualized-trending-grid {
+  width: 100%;
+  height: 100%;
+  overflow: auto; /* Grid needs to be scrollable for react-window to work */
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Hide scrollbar on grid but keep scrolling functionality */
+.virtualized-trending-grid::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.virtualized-trending-grid {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.virtualized-grid-cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.virtualized-grid-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #8e8e8e;
+  font-size: 14px;
+}
+
+/* Reuse trending page styles */
+.virtualized-grid-cell .video-item {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  aspect-ratio: 9 / 16;
+  cursor: pointer;
+  overflow: hidden;
+  background-color: #1a1a1a;
+  border-radius: 4px;
+  transition: transform 0.2s ease;
+  box-sizing: border-box;
+}
+
+.virtualized-grid-cell .video-item:hover {
+  transform: scale(1.02);
+}
+
+.virtualized-grid-cell .video-thumbnail {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 48px); /* Reserve space for details */
+  overflow: hidden;
+}
+
+.virtualized-grid-cell .thumbnail-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.virtualized-grid-cell .play-button-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+
+.virtualized-grid-cell .video-item:hover .play-button-overlay {
+  opacity: 0.8;
+}
+
+.virtualized-grid-cell .video-info-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+  padding: 8px;
+  z-index: 2;
+}
+
+.virtualized-grid-cell .video-views {
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.virtualized-grid-cell .video-hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.virtualized-grid-cell .video-item:hover .video-hover-overlay {
+  opacity: 1;
+}
+
+.virtualized-grid-cell .video-hover-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.virtualized-grid-cell .hover-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.virtualized-grid-cell .video-details {
+  padding: 4px 8px;
+  background-color: #000;
+  height: 48px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+.virtualized-grid-cell .video-user-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.virtualized-grid-cell .video-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.virtualized-grid-cell .video-user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.virtualized-grid-cell .video-username-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.virtualized-grid-cell .video-username {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.virtualized-grid-cell .video-caption {
+  font-size: 11px;
+  color: #8e8e8e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
